@@ -2,7 +2,7 @@
 
 **Forecast the next four-second wind-power reading in megawatts (MW).** A notebook experiment is now a reproducible time-series pipeline with XGBoost, a persistence comparator, experiment tracking, an inference API, and a Streamlit demo.
 
-[Quickstart](#quickstart) · [Benchmark](#benchmark) · [Architecture](#architecture) · [Training](#training-and-model-registry) · [API](#api-and-monitoring)
+[Quickstart](#quickstart) · [Demo screenshots](#demo-screenshots) · [Benchmark](#benchmark) · [Architecture](#architecture) · [Training](#training-and-model-registry) · [API](#api-and-monitoring)
 
 > **Target correction:** The repository URL retains its historical name, `wind-speed-forecasting`. The [official data](https://doi.org/10.5281/zenodo.4656032) measure electrical power, not wind speed. The original notebook and plots are preserved as historical artifacts.
 
@@ -21,6 +21,21 @@ make docker-up
 | MLflow experiments and model registry | [localhost:5000](http://localhost:5000) |
 
 Submit the synthetic history in Streamlit to see the forecast, latest-reading comparator and feature contributions. The service can use persistence immediately, without the archive or an XGBoost artifact. Run `make docker-down` to stop the stack. Binding is local-only; the API and UI run as non-root users, and neither image includes the data.
+
+## Demo screenshots
+
+Captured from the running Streamlit app with synthetic inputs and the optional trained XGBoost model. The default service uses persistence unless a different model is selected.
+
+**Single forecast and feature contributions**
+
+![Streamlit showing a four-second forecast in MW, the persistence comparator, a time-series chart, and signed feature contributions](images/streamlit-single-forecast.webp)
+
+<details>
+<summary>Batch CSV forecast and export</summary>
+
+![Streamlit showing three successful CSV forecasts, the persistence comparator, and the Download forecasts button](images/streamlit-batch-forecast.webp)
+
+</details>
 
 ## Benchmark
 
