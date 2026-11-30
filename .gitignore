@@ -216,3 +216,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Downloaded dataset, transient build/training artifacts and monitoring output.
+data/raw/
+data/processed/
+*.tsf
+mlruns/
+mlartifacts/
+mlflow.db*
+models/generated/
+*.joblib
+reports/generated/
+logs/
+
+/data/raw/
+/data/processed/
+/models/generated/
+/reports/generated/
+/mlruns/
+/logs/
+/mlflow.db*
+
+# Optional notebook input and generated experiment state
+/wind_4_seconds_dataset.tsf

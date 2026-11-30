@@ -1,0 +1,19 @@
+# Allowlist: do not transmit raw data, notebooks, local environment or credentials.
+**
+!Dockerfile
+!Dockerfile.api
+!Dockerfile.ui
+!requirements-api.txt
+!requirements-ui.txt
+!api/
+!api/**/*.py
+!app/
+!app/**/*.py
+!config/
+!config/**/*.yaml
+!config/**/*.json
+!models/
+!models/.gitkeep
+!models/reference_stats.json
+!src/
+!src/**/*.py

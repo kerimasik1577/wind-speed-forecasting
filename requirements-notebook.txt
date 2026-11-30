@@ -1,0 +1,6 @@
+-r requirements.txt
+
+# Only needed for the archived exploratory notebook and hourly Prophet experiment.
+prophet==1.2.2
+seaborn==0.13.2
+statsmodels==0.14.6
