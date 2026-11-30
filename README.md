@@ -57,6 +57,32 @@ flowchart LR
   D --> Q["PSI /monitor"]
 ```
 
+### Project tree
+
+```text
+config/config.yaml      Data paths, model settings and tracking
+data/raw/               Downloaded source archive (ignored)
+models/                 Tracked drift reference and generated model bundles
+src/
+  data_ingestion.py     Checksum and archive validation
+  preprocessing.py      Features shared by training and serving
+  train.py              Chronological model fit and artifact export
+  evaluate.py           Four-second metrics and plots
+  evaluate_hourly.py    Optional hourly Prophet comparison
+  predict.py           Single-window inference
+  tracking.py          Experiment tracking and model registry
+  validation.py        Forecast input contract
+  monitoring.py        Aggregate input drift
+api/main.py             FastAPI prediction service
+app/streamlit_app.py     Streamlit form, CSV and explanation charts
+tests/                  Pipeline, API and registry regression tests
+reports/                Reproducible benchmark summaries
+Dockerfile.api          API image
+Dockerfile.ui           UI image
+docker-compose.yml      Local API, UI and MLflow stack
+.github/workflows/ci.yml  CI tests and Docker smoke checks
+```
+
 | Path | Purpose |
 |---|---|
 | [config/config.yaml](config/config.yaml) | Archive, forecast contract, chronology, XGBoost, tracking, and drift settings |
@@ -81,9 +107,9 @@ From the repository root with Python 3.12:
 ```bash
 make setup
 make data
-make train
+.venv/bin/python -m src.train
 .venv/bin/python -m src.evaluate
-make test
+.venv/bin/python -m pytest
 make lint
 ```
 

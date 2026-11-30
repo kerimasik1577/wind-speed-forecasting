@@ -2,6 +2,7 @@
 
 import argparse
 import logging
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -22,7 +23,7 @@ LOGGER = logging.getLogger(__name__)
 class ForecastBatches(xgb.DataIter):
     """Stream engineered feature batches into XGBoost's quantile matrix."""
 
-    def __init__(self, start: datetime, values: np.ndarray, lo: int, hi: int, size: int):
+    def __init__(self, start: datetime, values: np.ndarray, lo: int, hi: int, size: int) -> None:
         self.start, self.values = start, values
         self.lo, self.hi, self.size = lo, hi, size
         self.offset = lo
@@ -32,7 +33,7 @@ class ForecastBatches(xgb.DataIter):
         """Rewind for the next quantile construction pass."""
         self.offset = self.lo
 
-    def next(self, input_data) -> bool:
+    def next(self, input_data: Callable[..., None]) -> bool:
         """Supply one batch without materializing the full dense feature matrix."""
         if self.offset == self.hi:
             return False
@@ -136,9 +137,8 @@ def main() -> None:
         if args.max_rows < 150:
             parser.error("--max-rows must be at least 150.")
         values = values[: args.max_rows].copy()
-    output = args.output or ROOT / (
-        "models/generated/smoke.joblib" if limited else config["paths"]["bundle"]
-    )
+    bundle_path = ROOT / config["paths"]["bundle"]
+    output = args.output or (bundle_path.with_name("smoke.joblib") if limited else bundle_path)
     reports = args.reports or ROOT / config["paths"]["reports"] / (
         "smoke" if limited else "training"
     )

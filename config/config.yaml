@@ -7,6 +7,15 @@ data:
   cadence_seconds: 4
   history_size: 30
   technical_limit_mw: 100000
+features:
+  target: power_mw
+  lags: [1, 2, 6, 24]
+  rolling: [[mean, 3], [mean, 12], [std, 6], [max, 12], [min, 12]]
+  ordered_columns: [hour_sin, hour_cos, month, lag_1, lag_2, lag_6, lag_24, rolling_mean_3, rolling_mean_12, rolling_std_6, rolling_max_12, rolling_min_12]
+hourly:
+  train_fraction: 0.80
+  daily_seasonality: true
+  weekly_seasonality: true
 training:
   train_fraction: 0.70
   validation_fraction: 0.10

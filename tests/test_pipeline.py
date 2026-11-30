@@ -128,3 +128,35 @@ def test_drift_reports_only_aggregate_sealed_windows(tmp_path):
     assert log.stat().st_mode & 0o777 == 0o600
     now[0] += 300 * 101
     assert mon.report()["status"] == "insufficient_data"
+
+
+def test_month_rollover_in_actual_api_and_timestamp_overflow(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from api.main import app
+
+    monkeypatch.setenv("MODEL_SOURCE", "persistence")
+    monkeypatch.delenv("MODEL_BUNDLE", raising=False)
+    stamp = "2020-01-31T23:59:56Z"
+    history = [float(i) for i in range(30)]
+    features = dict(
+        zip(
+            FEATURES,
+            rows_from_history(datetime.fromisoformat(stamp), np.array(history))[0],
+            strict=True,
+        )
+    )
+    assert (features["month"], features["hour_sin"], features["hour_cos"]) == (2, 0, 1)
+    assert (features["lag_1"], features["lag_24"]) == (29, 6)
+    valid = {"timestamp": stamp, "history_mw": history}
+    with TestClient(app) as client:
+        a = client.post("/predict", json=valid)
+        b = client.post("/predict-batch", json={"forecasts": [valid]})
+        assert a.status_code == b.status_code == 200
+        for forecast in (a.json(), b.json()["forecasts"][0]):
+            assert forecast["forecast_timestamp"] == "2020-02-01T00:00:00Z"
+            assert forecast["forecast_mw"] == forecast["persistence_mw"] == 29
+        for boundary in ("0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z"):
+            invalid = {**valid, "timestamp": boundary}
+            assert client.post("/predict", json=invalid).status_code == 400
+            assert client.post("/predict-batch", json={"forecasts": [invalid]}).status_code == 400

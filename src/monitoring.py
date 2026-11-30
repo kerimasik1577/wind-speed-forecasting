@@ -47,7 +47,7 @@ class DriftMonitor:
         min_window_samples: int = 20,
         min_samples: int = 50,
         clock: Callable[[], float] = time.time,
-    ):
+    ) -> None:
         if reference.get("version") != 1 or set(reference["features"]) != set(FIELDS):
             raise ValueError("Invalid drift reference artifact.")
         if min(window_seconds, max_windows, min_window_samples, min_samples) < 1:
