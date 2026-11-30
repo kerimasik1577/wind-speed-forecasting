@@ -18,7 +18,7 @@ LOGGER = logging.getLogger(__name__)
 class Predictor:
     """Score a single observed history without needing training data."""
 
-    def __init__(self, bundle: dict | None = None):
+    def __init__(self, bundle: dict | None = None) -> None:
         self.model = None
         self.best_round = None
         if bundle is not None:

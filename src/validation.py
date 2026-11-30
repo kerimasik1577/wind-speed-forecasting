@@ -17,14 +17,25 @@ def validate_values(values: np.ndarray) -> None:
         raise ValueError("Power observations are outside the technical limits.")
 
 
-def validate_forecast(timestamp: str, history: list[float]) -> tuple[datetime, np.ndarray]:
-    """Validate last-observation UTC timestamp and 30 already ordered observations."""
+def parse_origin(timestamp: str) -> datetime:
+    """Parse a UTC origin whose complete forecast window is representable."""
     try:
         last = datetime.fromisoformat(timestamp)
     except (TypeError, ValueError):
         raise ValueError("Expected an ISO-8601 UTC timestamp.") from None
     if last.utcoffset() != timedelta(0) or last.microsecond:
         raise ValueError("Timestamp must be UTC with whole-second precision.")
+    try:
+        last - timedelta(seconds=(HISTORY - 1) * CADENCE)
+        last + timedelta(seconds=CADENCE)
+    except OverflowError:
+        raise ValueError("The history and forecast timestamps must be representable.") from None
+    return last
+
+
+def validate_forecast(timestamp: str, history: list[float]) -> tuple[datetime, np.ndarray]:
+    """Validate last-observation UTC timestamp and 30 already ordered observations."""
+    last = parse_origin(timestamp)
     if len(history) != HISTORY or any(
         isinstance(v, (bool, str)) or not isinstance(v, (int, float, np.number)) for v in history
     ):

@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import logging
 import shutil
 import tempfile
 from datetime import UTC, datetime
@@ -13,6 +14,8 @@ import numpy as np
 
 from .settings import ROOT, load_config
 from .validation import CADENCE, validate_values
+
+LOGGER = logging.getLogger(__name__)
 
 
 def verify_archive(path: Path, expected_md5: str) -> None:
@@ -78,8 +81,13 @@ def main() -> None:
     config = load_config()
     path = download(config) if args.download else ROOT / config["data"]["path"]
     start, values = read_tsf(path, config)
-    print(
-        f"{len(values):,} four-second MW observations; start={start.isoformat()}; range={values.min():g} to {values.max():g} MW"
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    LOGGER.info(
+        "%s four-second MW observations; start=%s; range=%g to %g MW",
+        f"{len(values):,}",
+        start.isoformat(),
+        values.min(),
+        values.max(),
     )
 
 

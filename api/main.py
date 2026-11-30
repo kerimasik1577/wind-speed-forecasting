@@ -1,9 +1,8 @@
 """FastAPI service for one-step, four-second electricity production forecasts."""
 
 import logging
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime
 from typing import Annotated, Any, Literal, Protocol
 
 from fastapi import FastAPI, HTTPException, Request
@@ -21,6 +20,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.validation import HISTORY as HISTORY_SIZE
 from src.validation import TECHNICAL_LIMIT_MW as MAX_ABSOLUTE_MW
+from src.validation import parse_origin
 
 LOGGER = logging.getLogger(__name__)
 MAX_FORECASTS = 256
@@ -35,13 +35,7 @@ PowerMW = Annotated[
 
 def _normalize_utc(value: str) -> str:
     """Accept only complete offset-zero ISO timestamps, then canonicalize them."""
-    try:
-        stamp = datetime.fromisoformat(
-            value.removesuffix("Z") + "+00:00" if value.endswith("Z") else value
-        )
-    except ValueError as error:
-        raise ValueError("Expected an ISO-8601 UTC timestamp.") from error
-    return stamp.isoformat().replace("+00:00", "Z")
+    return parse_origin(value).isoformat().replace("+00:00", "Z")
 
 
 UtcTimestamp = Annotated[
@@ -227,7 +221,7 @@ def create_app(
     """Create the app, optionally supplying loaders for isolated tests."""
 
     @asynccontextmanager
-    async def lifespan(server: FastAPI):
+    async def lifespan(server: FastAPI) -> AsyncIterator[None]:
         try:
             server.state.predictor = (model_loader or _load_predictor)()
         except Exception as error:
