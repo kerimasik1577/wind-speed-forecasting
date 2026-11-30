@@ -1,0 +1,12 @@
+{
+  "resolution_seconds": 3600,
+  "test_rows": 1644,
+  "prophet": {
+    "rmse_mw": 34.10468277525952,
+    "mae_mw": 30.625680934951024
+  },
+  "one_hour_persistence": {
+    "rmse_mw": 10.185508911381428,
+    "mae_mw": 6.682768045417681
+  }
+}
